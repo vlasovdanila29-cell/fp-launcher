@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Audiowide&family=Bebas+Neue&family=Oswald:wght@200..700&family=Montserrat:wght@100..900&family=Rubik:wght@300..900&family=Righteous&family=Pacifico&family=Caveat:wght@400..700&family=Press+Start+2P&family=Share+Tech+Mono&family=Bungee&display=swap"><title>Fingerprint</title>
+<style>
+:root{--size:72px;--weight:700;--color:#ffffff;--depth:10;--x:0;--y:0;--fpc:#f2f8ff;--font:system-ui,sans-serif;color-scheme:dark}
+html,body{position:fixed;inset:0;margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#0a0f1e;color:#fff;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#bg{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:center;z-index:0;pointer-events:none;contain:strict}#bg:not([src]){visibility:hidden}
+#glass{position:absolute;top:9vh;left:50%;transform:translateX(-50%);z-index:1;align-items:flex-start;touch-action:none}
+#c{position:relative;white-space:nowrap;font-family:var(--font);font-size:var(--size);font-weight:var(--weight);color:var(--color);line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums;text-align:center;transform-origin:50% 0%;transform:translate(calc(var(--x)*var(--depth)*-.6px),calc(var(--y)*var(--depth)*-.6px)) scale(var(--sx,1),var(--sy,1))}
+#date{text-align:center;font-size:15px;opacity:.85;margin-top:6px;text-shadow:0 1px 4px #000}
+#t{position:absolute;top:44vh;width:100%;text-align:center;color:#ddd;font-size:18px;text-shadow:0 1px 5px #000;z-index:1}
+#s{position:absolute;z-index:1;bottom:10vh;left:50%;width:80px;height:80px;margin-left:-40px;border:2px solid transparent;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:box-shadow .16s ease-out,border-color .16s ease-out}
+#fp{width:56px;height:56px;color:var(--fpc);filter:drop-shadow(0 0 3px var(--fpc));transition:opacity .16s ease-out}
+#beam{position:absolute;left:-10%;right:-10%;top:0;height:28px;opacity:0;pointer-events:none;transition:opacity .16s ease-out}
+#glow{position:absolute;inset:0;border-radius:50%;background:#fff;opacity:0;z-index:5;pointer-events:none;transition:opacity .16s ease-out}
+#s.ok{border-color:#3dff8a;box-shadow:0 0 34px rgba(61,255,138,.9),inset 0 0 30px rgba(61,255,138,.4)}
+#s.ok #ridges{stroke:#8dffb8}
+.btn{position:fixed;top:12px;z-index:5;background:rgba(30,30,30,.6);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:8px 10px;font-size:14px;overflow:hidden}
+#pick{right:12px}#cfg{left:12px}
+#panel{position:fixed;left:8px;right:8px;bottom:8px;z-index:6;max-height:55vh;overflow:auto;background:rgba(20,20,25,.85);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:12px 16px;display:none;touch-action:pan-y}
+#panel label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:14px}
+#panel input[type=range]{flex:1;max-width:60%}#panel select{background:#222;color:#fff;border-radius:6px;padding:4px}
+#frame{position:fixed;display:none;z-index:4;border:1.5px solid rgba(255,255,255,.85);border-radius:14px;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+#frame.on{display:block}
+#hdl{position:absolute;right:-13px;bottom:-13px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:auto;touch-action:none}
+#zm{position:absolute;left:50%;top:-46px;transform:translateX(-50%);display:flex;gap:10px;pointer-events:auto}#zm button{width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#222;font:700 22px/1 system-ui;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.qb{position:fixed;bottom:calc(28px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:rgba(40,40,40,.55);display:flex;align-items:center;justify-content:center;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .5s,background .2s}#qbL{left:36px}#qbR{right:36px}.qb.hold{transform:scale(1.25);background:rgba(90,90,90,.8)}.qb.lit{background:#fff}.qb.lit svg{fill:#111}
+#notifs{position:fixed;left:14px;right:14px;bottom:200px;z-index:2;display:flex;flex-direction:column;gap:8px;max-height:36vh;overflow:hidden}
+.nt{background:rgba(30,30,30,.6);color:#fff;border-radius:18px;padding:10px 14px;font:14px system-ui}.nt small{display:block;opacity:.65;font-size:12px;margin-bottom:2px}.nt div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home{position:fixed;inset:0;z-index:50;display:none;padding:64px 12px 40px;overflow-y:auto;touch-action:pan-y}
+body.home #home{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 4px;align-content:start}
+body.home #glass,body.home #t,body.home #s,body.home #notifs,body.home .qb,body.home #frame,body.home #cfg,body.home #pick,body.home #panel{display:none!important}
+.ap{display:flex;flex-direction:column;align-items:center;color:#fff;font:12px system-ui;text-shadow:0 1px 4px #000;min-width:0}.ap img{width:56px;height:56px;margin-bottom:5px}.ap span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lockb{position:fixed;top:14px;right:14px;z-index:51;display:none;background:rgba(30,30,30,.6);color:#fff;border-radius:16px;padding:10px 16px;font:14px system-ui}body.home #lockb{display:block}
+#homenote{grid-column:1/-1;color:#fff;text-align:center;font:14px system-ui;text-shadow:0 1px 4px #000}
+</style></head><body>
+<button class="btn" id="cfg">⚙ Часы</button>
+<img id="bg" alt="" decoding="async"><label class="btn" id="pick">Выбрать обои<input id="photo" type="file" accept="image/*" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>
+<div class="qb" id="qbL"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M9 2h6l1 4v3a3 3 0 0 1-1 2v1l1 1v8a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-8l1-1v-1a3 3 0 0 1-1-2V6zm1.2 2l-.2 1.5h4L13.8 4zM12 13a1.5 1.5 0 0 0-1.5 1.5v2a1.5 1.5 0 0 0 3 0v-2A1.5 1.5 0 0 0 12 13z"/></svg></div><div class="qb" id="qbR"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M9 4l-1.5 2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.5L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></div><input type="file" id="camIn" accept="image/*" capture="environment" style="display:none"><div id="notifs"></div><div id="home"></div><div id="lockb">🔒 Заблокировать</div><div id="frame"><div id="zm"><button id="zm1">−</button><button id="zm2">+</button></div><div id="hdl"></div></div><div id="glass"><div id="c"></div><div id="date"></div></div>
+<div id="t">Приложите палец к сканеру</div><div id="s"><svg id="fp" viewBox="0 0 100 105" fill="none" stroke-linecap="round"><g id="ridges" stroke="currentColor" stroke-width="3.6"><path d="M5 66C2 28 24 5 50 5s48 23 45 54" stroke-dasharray="70 5 55 5 40"/><path d="M15 80C9 40 28 16 50 16s37 20 36 46c0 10-2 18-4 26" stroke-dasharray="60 5 70 5 40"/><path d="M25 90C17 52 31 27 50 27s26 17 25 40c0 12-2 22-5 32" stroke-dasharray="50 5 70 5 30"/><path d="M35 96C29 64 38 38 50 38s14 14 13 32c0 9-2 17-5 26" stroke-dasharray="40 5 60 5 20"/><path d="M44 82C42 62 44 49 50 49s7 12 6 30"/><path d="M12 90c4 6 6 8 9 11"/><path d="M22 99c3 3 5 5 8 6"/></g></svg><div id="beam"></div><div id="glow"></div></div>
+<div id="panel">
+<label>Размер <input type="range" id="size" min="40" max="140" value="72"></label>
+<label>Толщина <input type="range" id="weight" min="100" max="900" step="100" value="700"></label>
+<label>Объём (глубина) <input type="range" id="depth" min="0" max="20" value="10"></label>
+<label>Цвет часов <input type="color" id="color" value="#ffffff"></label>
+<label>Шрифт <select id="font"><option value="system-ui,sans-serif">Системный</option><option value="ui-rounded,'Arial Rounded MT Bold',sans-serif">Округлый</option><option value="Georgia,serif">Serif</option><option value="'Courier New',monospace">Mono</option><option value="'Orbitron',sans-serif">Orbitron</option><option value="'Audiowide',sans-serif">Audiowide</option><option value="'Bebas Neue',sans-serif">Bebas Neue</option><option value="'Oswald',sans-serif">Oswald</option><option value="'Montserrat',sans-serif">Montserrat</option><option value="'Rubik',sans-serif">Rubik</option><option value="'Righteous',sans-serif">Righteous</option><option value="'Pacifico',cursive">Pacifico</option><option value="'Caveat',cursive">Caveat</option><option value="'Press Start 2P',monospace">Press Start 2P</option><option value="'Share Tech Mono',monospace">Share Tech Mono</option><option value="'Bungee',sans-serif">Bungee</option></select></label>
+<label>Цвет отпечатка <input type="color" id="fpc" value="#f2f8ff"></label>
+<label>Свой шрифт <input type="file" id="ffile" accept=".ttf,.otf,.woff,.woff2" style="max-width:55%"></label>
+<label>Секунды <input type="checkbox" id="sec"></label>
+</div>
+<script>
+const $=id=>document.getElementById(id),R=document.documentElement.style;
+const c=$('c'),t=$('t'),s=$('s'),panel=$('panel'),A=window.Android;let showSec=false;
+function tick(){const d=new Date();c.textContent=d.toTimeString().slice(0,showSec?8:5);$('date').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}tick();setInterval(tick,500);
+const map={fpc:v=>R.setProperty('--fpc',v),size:v=>R.setProperty('--size',v+'px'),weight:v=>R.setProperty('--weight',v),depth:v=>R.setProperty('--depth',v),color:v=>R.setProperty('--color',v),font:v=>R.setProperty('--font',v)};
+const saved=JSON.parse(localStorage.getItem('clockCfg')||'{}');
+function save(){localStorage.setItem('clockCfg',JSON.stringify(saved))}
+function updShadow(){const n=+$('depth').value,a=[];for(let i=1;i<=n;i++)a.push(`0 ${i}px 0 rgba(0,0,0,.18)`);a.push(`0 ${n+2}px ${n*2}px rgba(0,0,0,.45)`);c.style.textShadow=a.join(',')}
+Object.keys(map).forEach(k=>{const el=$(k);if(saved[k]!==undefined)el.value=saved[k];map[k](el.value);el.addEventListener('input',()=>{map[k](el.value);saved[k]=el.value;save();updShadow()})});updShadow();
+$('sec').addEventListener('change',e=>{showSec=e.target.checked;tick()});
+$('cfg').addEventListener('click',()=>{panel.style.display=panel.style.display==='block'?'none':'block'});
+$('photo').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+const img=new Image(),url=URL.createObjectURL(f);
+img.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+const d=cv.toDataURL('image/jpeg',.8);$('bg').src=d;try{localStorage.setItem('wp',d)}catch(_){}URL.revokeObjectURL(url)};
+img.onerror=()=>{const r=new FileReader();r.onload=()=>{$('bg').src=r.result};r.readAsDataURL(f)};
+img.src=url;e.target.value=''});
+try{const w=localStorage.getItem('wp');if(w)$('bg').src=w}catch(_){}
+
+let sx=1,sy=+saved.sy||1;
+function ap(){c.style.setProperty('--sx',sx);c.style.setProperty('--sy',sy)}ap();
+function setSy(v){sy=Math.max(.05,v);ap();saved.sy=sy;save()}
+function setSize(v){v=Math.max(4,v);const z=$('size');z.max=Math.max(+z.max,Math.ceil(v));z.value=v;map.size(v);saved.size=v;save()}
+(function(){const g=$('glass'),pts=new Map();let st=null;
+const pair=()=>{const a=[...pts.values()];return{dx:Math.abs(a[0].x-a[1].x),dy:Math.abs(a[0].y-a[1].y)}};
+g.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});g.setPointerCapture(e.pointerId);if(pts.size==2){const q=pair();st={d:Math.hypot(q.dx,q.dy)||1,z:+$('size').value}}});
+g.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size!=2||!st)return;const q=pair();setSize(st.z*Math.hypot(q.dx,q.dy)/st.d)});
+['pointerup','pointercancel'].forEach(n=>g.addEventListener(n,e=>{pts.delete(e.pointerId);st=null}));
+g.addEventListener('dblclick',()=>{sy=1;ap();saved.sy=1;save()});
+})();
+
+$('ffile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const ff=new FontFace('CustomClock',await f.arrayBuffer());await ff.load();document.fonts.add(ff);R.setProperty('--font',"'CustomClock',sans-serif")}catch(_){alert('Не удалось загрузить шрифт')}});
+
+(function(){const g=$('glass'),fr=$('frame'),h=$('hdl');let edit=false,raf=0;
+function place(){const r=c.getBoundingClientRect(),pad=10;fr.style.left=r.left-pad+'px';fr.style.top=r.top-pad+'px';fr.style.width=r.width+pad*2+'px';fr.style.height=r.height+pad*2+'px'}
+function loop(){place();raf=edit?requestAnimationFrame(loop):0}
+function setEdit(v){edit=v;fr.classList.toggle('on',v);if(v&&!raf)loop()}
+let t0=0,p0=null;
+g.addEventListener('pointerdown',e=>{t0=Date.now();p0={x:e.clientX,y:e.clientY}});
+g.addEventListener('pointerup',e=>{if(p0&&Date.now()-t0<350&&Math.hypot(e.clientX-p0.x,e.clientY-p0.y)<10)setEdit(!edit);p0=null});
+document.addEventListener('pointerdown',e=>{if(edit&&!g.contains(e.target)&&!fr.contains(e.target)&&!panel.contains(e.target)&&!e.target.closest('.btn'))setEdit(false)});
+let st=null;
+h.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();h.setPointerCapture(e.pointerId);const r=c.getBoundingClientRect(),cy=r.top;st={cy,d:Math.max(20,e.clientY-cy),v:sy}});
+h.addEventListener('pointermove',e=>{if(!st)return;setSy(st.v*Math.max(4,e.clientY-st.cy)/st.d)});
+['pointerup','pointercancel'].forEach(n=>h.addEventListener(n,()=>{st=null}));
+let tm;function rep(id,k){const b=$(id);b.addEventListener('pointerdown',e=>{e.stopPropagation();setSize(+$('size').value*k);clearInterval(tm);tm=setInterval(()=>setSize(+$('size').value*k),60)});['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,()=>clearInterval(tm)))}
+rep('zm1',.96);rep('zm2',1.04);
+})();
+
+(function(){let stream=null,lamp=null,vid=null;
+function stopT(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(vid){vid.remove();vid=null}}
+function screenLamp(){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#fff;z-index:99;display:flex;align-items:flex-end;justify-content:center;padding-bottom:40px;color:#888;font:15px system-ui';d.textContent='Коснитесь, чтобы выключить';d.addEventListener('pointerdown',()=>{d.remove();lamp=null;$('qbL').classList.remove('lit')});document.body.appendChild(d);lamp=d;$('qbL').classList.add('lit')}
+async function torch(){const b=$('qbL');if(A){const on=!b.classList.contains('lit');A.torch(on);b.classList.toggle('lit',on);return}if(lamp){lamp.remove();lamp=null;b.classList.remove('lit');return}
+if(stream){stopT();b.classList.remove('lit');return}
+let ok=false;
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640}},audio:false});
+vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=stream;vid.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.appendChild(vid);try{await vid.play()}catch(_){}
+const t=stream.getVideoTracks()[0];
+try{await t.applyConstraints({advanced:[{torch:true}]});ok=true}catch(_){}
+if(!ok&&window.ImageCapture){try{const ic=new ImageCapture(t);await ic.setOptions({torch:true,fillLightMode:'flash'});ok=true}catch(_){}}
+}catch(e){}
+if(ok){b.classList.add('lit')}else{stopT();screenLamp()}}
+function hold(id,fn){const b=$(id);let t=null;
+b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('hold');t=setTimeout(()=>{t=null;b.classList.remove('hold');if(navigator.vibrate)navigator.vibrate(30);fn()},500)});
+['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,()=>{b.classList.remove('hold');if(t){clearTimeout(t);t=null}}));
+b.addEventListener('contextmenu',e=>e.preventDefault())}
+hold('qbL',torch);hold('qbR',()=>A?A.openCamera():$('camIn').click());})();
+
+let apps=null;
+function openHome(){document.body.classList.add('home');const h=$('home');if(h.dataset.r)return;h.dataset.r=1;
+if(!A){h.innerHTML='<div id="homenote">Список приложений доступен только в установленном приложении-лаунчере</div>';return}
+try{apps=JSON.parse(A.getApps())}catch(e){apps=[]}
+apps.forEach(a=>{const d=document.createElement('div');d.className='ap';const i=document.createElement('img');i.src='data:image/png;base64,'+a.i;const n=document.createElement('span');n.textContent=a.n;d.append(i,n);d.addEventListener('click',()=>A.launch(a.p));h.appendChild(d)})}
+window.showLock=function(){document.body.classList.remove('home');s.classList.remove('ok');white(false);t.textContent='Приложите палец к сканеру';$('home').scrollTop=0};
+$('lockb').addEventListener('click',showLock);
+function pollN(){const box=$('notifs');if(!A||document.body.classList.contains('home'))return;box.textContent='';
+if(!A.hasNotifAccess()){const d=document.createElement('div');d.className='nt';d.textContent='Нажмите, чтобы разрешить показ уведомлений';d.addEventListener('click',()=>A.openNotifSettings());box.appendChild(d);return}
+let l=[];try{l=JSON.parse(A.getNotifs())}catch(e){}
+l.slice(0,5).forEach(n=>{const d=document.createElement('div');d.className='nt';const a=document.createElement('small');a.textContent=n.a;const b=document.createElement('div');b.textContent=[n.t,n.x].filter(Boolean).join(': ');d.append(a,b);d.addEventListener('click',()=>A.launch(n.p));box.appendChild(d)})}
+if(A){pollN();setInterval(pollN,2000)}
+let timer;
+function white(on){const k=s.style,g=$('glow');if(on){g.style.opacity=1;k.setProperty('border-color','#ffffff','important');k.setProperty('box-shadow','0 0 34px 12px #ffffff,0 0 70px 24px rgba(255,255,255,.7)','important');$('fp').style.opacity=0}else{g.style.opacity=0;['border-color','box-shadow'].forEach(x=>k.removeProperty(x));$('fp').style.opacity=''}}
+s.addEventListener('pointerdown',e=>{e.preventDefault();s.classList.remove('ok');white(true);t.textContent='Сканирование...';
+timer=setTimeout(()=>{navigator.vibrate&&navigator.vibrate(80);t.textContent='Разблокировано ✓';timer=null;setTimeout(()=>{white(false);s.classList.add('ok');setTimeout(openHome,350)},150)},250)});
+['pointerup','pointercancel'].forEach(n=>s.addEventListener(n,()=>{if(timer){clearTimeout(timer);timer=null;white(false);t.textContent='Приложите палец к сканеру'}}));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script></body></html>
